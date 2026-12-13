@@ -13,10 +13,7 @@
 
 ## 开发文档
 
-- [需求澄清产物](docs/brainstorming/snipress-intent.md)
-- [技术设计产物](docs/technical-design/snipress-design.md)
-- [开发计划与完成情况](docs/planning/snipress-plan.md)
-- [代码评审报告](docs/code-review/snipress-review.md)
+- [需求说明](docs/requirements.md)
 
 ## 运行测试
 
