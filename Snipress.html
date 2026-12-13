@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:">
+<title>Snipress · 码笺</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#1a273b;--sub:#59697b;--line:#d9e0e6;--blue:#245cc8;--mist:#f6f8fa}
+body{margin:0;background:var(--mist);color:var(--ink);font:14px/1.5 system-ui,"PingFang SC","Noto Sans CJK SC",sans-serif}
+nav,section,.bar,.row,button,.brand,.switch{display:flex;align-items:center}
+nav,main{max-width:1320px;margin:auto;padding:0 4%}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.row,.bar{justify-content:space-between}
+nav{height:78px}
+.brand{gap:11px;font:bold 25px Arial,sans-serif;letter-spacing:-1px}
+.brand span{border-left:1px solid var(--line);padding-left:13px;margin-left:3px;font:500 15px system-ui;letter-spacing:2px}
+button,input,textarea{font:inherit;color:inherit}
+button,label[for],.choice{cursor:pointer}
+button{border:0;gap:9px;font-weight:600;justify-content:center}
+#save{background:var(--blue);color:white;padding:12px 20px;border-radius:10px;font-size:15px}
+#save:hover{background:#19499e}
+#save:disabled{background:#718297;cursor:default}
+svg{flex:none}
+main{display:grid;grid-template-columns:minmax(318px,32%) minmax(0,1fr);gap:22px;margin:32px auto}
+aside,section{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:white;min-width:0}
+aside{padding:24px;display:grid;gap:19px;align-content:start}
+.row,.bar{gap:8px}
+label,.label,h1{font-weight:600;font-size:14px}
+h1{margin:0;display:flex;align-items:center;gap:9px;font-size:16px}
+input[type=text],textarea{background:#fafbfd;border:1px solid var(--line);border-radius:9px;padding:10px 12px;width:100%;margin-top:8px;display:block}
+textarea{height:184px;resize:vertical;min-height:110px;line-height:1.75;tab-size:4}
+textarea,.mono{font-family:Menlo,Consolas,"DejaVu Sans Mono",monospace;font-size:13px}
+.small,.mono{color:var(--sub);font-weight:400;font-size:12px}
+hr{margin:1px 0;border:0;border-top:1px solid var(--line)}
+.options{display:flex;gap:10px;margin-top:10px}
+.choice{position:relative;flex:1;text-align:center;font-size:13px;color:var(--sub);font-weight:500}
+.choice input,.switch input{position:absolute;opacity:0;width:1px;height:1px}
+i{display:block;border-radius:8px}
+.choice i{height:48px;margin:0 3px 7px;background:var(--swatch)}
+:checked+i{outline:2px solid var(--blue);outline-offset:2px}
+:checked~span{color:var(--blue);font-weight:600}
+.segments{display:flex;background:#eff2f6;border-radius:9px;padding:4px;width:55%}
+.segments span{display:block;padding:5px;border-radius:6px}
+.segments :checked+span{background:white;box-shadow:0 1px 4px #23385921}
+.switch{position:relative;min-height:34px}
+.switch i{background:#acb7c3;width:40px;padding:3px;border-radius:20px}
+.switch i:after{content:"";display:block;background:white;border-radius:50%;width:18px;height:18px}
+.switch :checked+i{background:var(--blue);outline:0}
+.switch :checked+i:after{margin-left:16px}
+:focus-visible,input:focus-visible+span,input:focus-visible+i,.switch input:focus-visible+i{outline:3px solid #b46510;outline-offset:3px}
+section{flex-direction:column}
+.bar{padding:18px 23px;width:100%}
+#board{display:flex;align-items:center;justify-content:center;width:100%;flex:1;padding:clamp(18px,3.2vw,48px);
+background:radial-gradient(#ced6df 0.8px,transparent 1px) 0 0 / 16px 16px,#edf1f5;border-block:1px solid var(--line)}
+canvas{width:100%;height:auto;max-width:100%;border-radius:5px;box-shadow:0 15px 32px -10px #16233b4a}
+#notice{text-align:center;padding:18px 8px;margin:auto;color:var(--sub)}
+#status{color:#992e1b;margin:10px 12px 0}
+footer{padding:15px;display:flex;gap:7px;align-items:center}
+@media(max-width:800px){
+nav{height:64px}
+header{position:sticky;top:0;z-index:2}
+.brand{font-size:21px;gap:6px}
+.brand span{display:none}
+#save{font-size:14px;padding:10px 14px}
+main{grid-template-columns:minmax(0,1fr);margin:16px auto;gap:14px}
+section{grid-row:1}
+.bar,aside{padding:16px}
+#board{min-height:178px;padding:14px}
+canvas{width:auto;max-height:52vh}
+textarea,input[type=text]{font-size:16px}
+footer{padding:10px}
+}
+</style>
+<header>
+<nav aria-label="导出">
+<div class="brand">
+<svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+<path fill="#245cc8" d="m2 22 16-8 16 8v5l-16 8-16-8z"/>
+<path fill="#88b5ff" stroke="white" stroke-width="1.6" d="m1 17 17-9 17 9-17 9z"/>
+<path fill="#245cc8" stroke="white" stroke-width="1.6" d="M1 9 18 1l17 8-17 9z"/>
+</svg>Snipress<span>码笺</span></div>
+<button id="save" disabled><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>导出 PNG</button>
+</nav>
+</header>
+<main>
+<aside aria-label="编辑代码卡片">
+<div><label for="title">文件名</label>
+<input id="title" type="text" value="greet.js" placeholder="可选" spellcheck="false"></div>
+<div><div class="row"><label for="code">代码片段</label><span id="count" class="mono"></span></div>
+<textarea id="code" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="在这里粘贴代码…" dir="ltr">// Say hello
+function greet(name) {
+  return "Hello, " + name + "!";
+}
+
+console.log(greet("World"));</textarea></div>
+<hr>
+<div role="radiogroup" aria-label="背景主题">
+<div class="label">背景主题</div>
+<div class="options">
+<label class="choice"><input type="radio" name="theme" value="dusk" checked><i style="--swatch:linear-gradient(160deg,#ebe0ef,#ffca9b 58%,#be7371 59%,#704960)"></i><span>暮色</span></label>
+<label class="choice"><input type="radio" name="theme" value="sea"><i style="--swatch:linear-gradient(160deg,#91c6f2,#d2ecfb 58%,#5499ce 59%,#25568e)"></i><span>海湾</span></label>
+<label class="choice"><input type="radio" name="theme" value="pine"><i style="--swatch:linear-gradient(160deg,#b9dace,#f4edd3 58%,#6f9e8b 59%,#2c534f)"></i><span>松林</span></label>
+</div></div>
+<div class="row"><span class="label">字号</span><div class="segments" role="radiogroup" aria-label="字号">
+<label class="choice"><input type="radio" name="size" value="26"><span>小</span></label>
+<label class="choice"><input type="radio" name="size" value="32" checked><span>中</span></label>
+<label class="choice"><input type="radio" name="size" value="40"><span>大</span></label>
+</div></div>
+<label class="row switch" for="numbers">显示行号<input id="numbers" type="checkbox" checked><i></i></label>
+</aside>
+<section aria-label="图片预览">
+<div class="bar"><h1><svg width="19" height="19" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><rect x="2" y="2" width="16" height="16" rx="3"/><circle cx="7" cy="7" r="1.3"/><path d="m2 15 4-4 3 3 5-6 4 5"/></svg>图片预览</h1><span id="dimensions" class="mono"></span></div>
+<div id="board"><canvas id="image" width="1440" hidden aria-label="代码图片"></canvas><p id="notice" role="status">请在支持 JavaScript 的浏览器中打开。</p></div>
+<div id="status" role="alert" hidden></div>
+<footer class="small"><svg width="14" height="15" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 1 2 3v6q0 5 6 8 6-3 6-8V3Z"/><path d="m5 9 2 2 4-4"/></svg>代码仅在本机处理，不会上传</footer>
+</section>
+</main>
+<script>
+'use strict';
+const $ = selector => document.querySelector(selector);
+const canvas = $('#image'), ctx = canvas.getContext('2d');
+const W = canvas.width, topEdge = 166, left = 120;
+const mono = 'Menlo, Consolas, "DejaVu Sans Mono", monospace';
+const themes = {
+  dusk: ['#b9add5','#ffc99f','#ffdb9d','#fff4ce','#e9a080','#c97871','#97546a','#603f5d','#372d4d'],
+  sea:  ['#5c9edd','#b3e2fc','#fde6b8','#fff8da','#8fc8de','#609cce','#437ab2','#255189','#153663'],
+  pine: ['#95c2bd','#d8e3cc','#ffedc0','#fffadf','#9eb7a4','#71998d','#4d7c71','#315856','#193b42']
+};
+function circle(x,y,r,color) {
+  ctx.fillStyle=color;
+  ctx.beginPath();
+  ctx.arc(x,y,r,0,Math.PI*2);
+  ctx.fill();
+}
+
+function scenery(theme,h) {
+  const colors=themes[theme];
+  const sky=ctx.createLinearGradient(0,0,0,Math.min(550,h));
+  sky.addColorStop(0,colors[0]);
+  sky.addColorStop(.45,colors[1]);
+  sky.addColorStop(1,colors[2]);
+  ctx.fillStyle=sky;
+  ctx.fillRect(0,0,W,h);
+  circle(1154,123,77,colors[3]);
+  ctx.strokeStyle=colors[7];
+  ctx.lineWidth=3;
+  for(const [x,y,s] of [[244,106,16],[302,68,22],[347,111,11]]) {
+    ctx.beginPath();
+    ctx.moveTo(x-s,y-6);
+    ctx.quadraticCurveTo(x-6,y-6,x,y+4);
+    ctx.quadraticCurveTo(x+6,y-7,x+s,y-9);
+    ctx.stroke();
+  }
+  // Fixed seed keeps the same landscape when editing the code.
+  let seed=276;
+  const random=()=> (seed=seed*16807%2147483647)/2147483647;
+  for(let layer=0;layer<5;layer++) {
+    ctx.fillStyle=colors[4+layer];
+    ctx.beginPath();
+    ctx.moveTo(0,h);
+    let drift=0;
+    for(let x=0;x<=W;x+=4) {
+      drift=drift*.92+(random()-.5)*8;
+      const edge=Math.pow(Math.abs(x/W*2-1),2);
+      const y=h-276+layer*65 - edge*(178-layer*19)
+        +47*Math.sin(x/165+layer*2)+19*Math.sin(x/57+layer)+drift;
+      ctx.lineTo(x,y);
+    }
+    ctx.lineTo(W,h);
+    ctx.fill();
+  }
+}
+
+// Remember grapheme boundaries so highlighting cannot split a composite glyph.
+function layout(source,font,x) {
+  ctx.font=font;
+  const rows=[];
+  const segmenter=new Intl.Segmenter(undefined,{granularity:'grapheme'});
+  const limit=W-left-56-x;
+  for(const [i,line] of source.replace(/\t/g,'    ').split('\n').entries()) {
+    let number=i+1, text='', width=0, ends=new Set([0]);
+    const flush=()=>{
+      rows.push({number,text,ends});
+      ends=new Set([0]);
+      number=null;
+      text='';
+      width=0;
+    };
+    for(const {segment} of segmenter.segment(line)) {
+      const dx=ctx.measureText(segment).width;
+      if(dx>limit) throw Error('单个字符过宽，请缩小字号。');
+      if(width+dx>limit) flush();
+      text+=segment;
+      ends.add(text.length);
+      width+=dx;
+    }
+    flush();
+  }
+  return rows;
+}
+
+function paintLine(text,ends,x,y,limit) {
+  let parts=text.split(/(\/\/.*|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\b(?:function|const|let|var|return|if|else|import|from|def|class|async|await|true|false|null)\b|\b\d+\b)/g);
+  let offset=0;
+  if(parts.some(part=>!ends.has(offset+=part.length))) parts=[text];
+  const widths=parts.map(s=>ctx.measureText(s).width);
+  const scale=Math.min(1,limit/Math.max(1,widths.reduce((a,b)=>a+b,0)));
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(scale,1);
+  let cursor=0;
+  parts.forEach((part,i)=>{
+    if(!part) return;
+    ctx.fillStyle=i%2===0 ? '#ecf2ff' : part.startsWith('//') ? '#a2b3c9' :
+        /^['"]/.test(part) ? '#ffcf96' : /^\d/.test(part) ? '#9ae4da' : '#cbb2ff';
+    ctx.fillText(part,cursor,0);
+    cursor+=widths[i];
+  });
+  ctx.restore();
+}
+
+function render() {
+  const code=$('#code').value, title=$('#title').value.trim();
+  const size=Number($('[name=size]:checked').value), step=Math.round(size*1.6);
+  const numbers=$('#numbers').checked, x=left+(numbers?122:56);
+  const font=size+'px '+mono;
+  $('#count').textContent=code.length+' / 4000';
+  if(!code.trim()) throw Error('粘贴一段代码，即可预览。');
+  if(code.length>4000) throw Error('代码过长，请缩短至 4000 个字符以内。');
+  if(title.length>60) throw Error('请将文件名缩短至 60 个字符以内。');
+  if(!Intl.Segmenter) throw Error('请使用支持文字分段的新版浏览器。');
+  const rows=layout(code,font,x);
+  const h=topEdge+144+rows.length*step+156;
+  if(h>4096) throw Error('图片高度超过 4096 像素，请缩小字号或减少行数。');
+  canvas.height=h;
+  scenery($('[name=theme]:checked').value,h);
+  const bottom=h-156;
+  ctx.save();
+  ctx.shadowColor='#13172970';ctx.shadowBlur=58;ctx.shadowOffsetY=26;
+  ctx.fillStyle='#172336';
+  ctx.beginPath();
+  ctx.moveTo(left+26,topEdge);
+  ctx.arcTo(W-left,topEdge,W-left,bottom,26);
+  ctx.arcTo(W-left,bottom,left,bottom,26);
+  ctx.arcTo(left,bottom,left,topEdge,26);
+  ctx.arcTo(left,topEdge,W-left,topEdge,26);
+  ctx.fill();
+  ctx.restore();
+  ['#ff877d','#ffce77','#70d9ae'].forEach((c,i)=>circle(left+52+32*i,topEdge+43,10,c));
+  ctx.fillStyle='#304057';
+  ctx.fillRect(left,topEdge+86,W-left*2,2);
+  ctx.textBaseline='middle';
+  ctx.textAlign='center';ctx.font='26px '+mono;ctx.fillStyle='#c6d2e4';
+  if(ctx.measureText(title).width>840) throw Error('文件名显示不全，请缩短后重试。');
+  ctx.fillText(title,W/2,topEdge+44);
+  ctx.textAlign='left';
+  ctx.font=font;
+  rows.forEach(({number,text,ends},index)=>{
+    const y=topEdge+115+(index+.5)*step;
+    if(numbers && number!==null) {
+      ctx.fillStyle='#8799b2';
+      ctx.textAlign='right';
+      ctx.fillText(String(number),x-40,y);
+      ctx.textAlign='left';
+    }
+    paintLine(text,ends,x,y,W-left-56-x);
+  });
+  canvas.setAttribute('aria-label',title+' 代码图片，宽 '+W+' 像素，高 '+h+' 像素');
+  $('#dimensions').textContent=W+' × '+h+' px';
+}
+function update() {
+  $('#status').hidden=true;
+  try {
+    render();
+    $('#notice').hidden=true;
+    canvas.hidden=false;
+    $('#save').disabled=false;
+  } catch(e) {
+    canvas.hidden=true;
+    $('#save').disabled=true;
+    $('#dimensions').textContent='';
+    $('#notice').hidden=false;
+    $('#notice').textContent=e.message;
+  }
+}
+$('aside').addEventListener('input',update);
+$('#save').addEventListener('click',()=>{
+  const link=document.createElement('a');
+  const filename=$('#title').value.trim().replace(/[\\/:*?"<>|\x00-\x1f]/g,'_');
+  link.download=(filename||'snipress')+'.png';
+  try {
+    const png=canvas.toDataURL('image/png');
+    if(!png.startsWith('data:image/png;base64,') || png.endsWith(',')) throw Error('PNG');
+    link.href=png;
+    link.click();
+    $('#status').hidden=true;
+  } catch {
+    $('#status').textContent='图片导出失败，请减少行数后重试。';
+    $('#status').hidden=false;
+  }
+});
+update();
+</script>
+</html>

@@ -1,0 +1,16 @@
+test_bad_encoder_does_not_download (test_sni.Snipress.test_bad_encoder_does_not_download) ... ok
+test_blank_invalidates_old_preview (test_sni.Snipress.test_blank_invalidates_old_preview) ... ok
+test_download_matches_preview (test_sni.Snipress.test_download_matches_preview) ... ok
+test_filename_validation_and_recovery (test_sni.Snipress.test_filename_validation_and_recovery) ... ok
+test_height_breakpoint (test_sni.Snipress.test_height_breakpoint) ... ok
+test_keycap_and_numbers (test_sni.Snipress.test_keycap_and_numbers) ... ok
+test_narrow_view (test_sni.Snipress.test_narrow_view) ... ok
+test_no_silent_truncation (test_sni.Snipress.test_no_silent_truncation) ... ok
+test_pasted_markup_is_text (test_sni.Snipress.test_pasted_markup_is_text) ... ok
+test_themes_and_settings (test_sni.Snipress.test_themes_and_settings) ... ok
+test_wrapping (test_sni.Snipress.test_wrapping) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 6.553s
+
+OK
