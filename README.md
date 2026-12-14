@@ -1,6 +1,6 @@
 # 码笺 · Snipress
 
-[下载 Snipress.html](https://raw.githubusercontent.com/zhijunio/snipress/main/Snipress.html) 并用浏览器打开，替换示例代码和文件名，选择背景、字号和行号，点“导出 PNG”。应用无需安装、登录或联网。若手机的文件预览器禁用了脚本，请在支持 JavaScript 和 Intl.Segmenter 的浏览器中打开。
+[下载 index.html](https://raw.githubusercontent.com/zhijunio/snipress/main/index.html) 并用浏览器打开，替换示例代码和文件名，选择背景、字号和行号，点“导出 PNG”。应用无需安装、登录或联网。若手机的文件预览器禁用了脚本，请在支持 JavaScript 和 Intl.Segmenter 的浏览器中打开。
 
 ![Snipress 默认主题导出示例](Snipress-example.png)
 
